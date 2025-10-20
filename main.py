@@ -8,15 +8,17 @@ from pages.project_page import ProjectPage
 from pages.video_player_page import VideoPlayerPage
 import time
 from utils.config_reader import load_config
+from selenium.webdriver.common.by import By
+
 
 
 
 def main():
     driver = get_driver()
     config = load_config()
-    url = config["url"]
-    pin = config["pin"]
-    project_name = config["project_name"]
+    URL = config["url"]
+    PIN = config["pin"]
+    PROJECT = config["project_name"]
     try:
         # Step 1: Login
         login = LoginPage(driver)
@@ -34,25 +36,18 @@ def main():
 
         # Step 5–8: Video Controls
         player = VideoPlayerPage(driver)
-        player.play_and_pause()
-        player.continue_watching()
-        player.set_volume(0.5)
-        player.change_resolution()
-
-        # Step 9–10: Pause + Exit + Logout
-        player.pause_video()
-        project.go_back()
-
+        player.video_operation()
+        
         # Logout
         try:
-            logout_btn = driver.find_element("xpath", "//*[contains(text(),'Logout') or contains(text(),'Sign out')]")
+            driver.back()
+            logout_btn = driver.find_element(By.ID,"signOutSideBar")
             logout_btn.click()
         except:
             print("Logout button not found — fallback skipped.")
 
-        print("✅ All steps executed successfully.")
+        print("All steps executed successfully.")
 
-        time.sleep(3)
 
     finally:
         driver.quit()
